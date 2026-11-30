@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- The Meta pixel settings of a store view, read defensively -->
+    <preference for="Hryvinskyi\CookieConsentMeta\Model\Config\MetaSettingsInterface"
+                type="Hryvinskyi\CookieConsentMeta\Model\Config\MetaSettings"/>
+    <!-- What each mode asks of the server, one way per mode, keyed by the mode's value -->
+    <preference for="Hryvinskyi\CookieConsentMeta\Model\Mode\ModePoolInterface"
+                type="Hryvinskyi\CookieConsentMeta\Model\Mode\ModePool"/>
+    <type name="Hryvinskyi\CookieConsentMeta\Model\Mode\ModePool">
+        <arguments>
+            <argument name="modes" xsi:type="array">
+                <item name="gated" xsi:type="object">Hryvinskyi\CookieConsentMeta\Model\Mode\GatedMode</item>
+                <item name="adapt" xsi:type="object">Hryvinskyi\CookieConsentMeta\Model\Mode\AdaptMode</item>
+            </argument>
+        </arguments>
+    </type>
+    <!--
+        The part that tells a pixel on the page the visitor's choice, and in the adapt mode loads the pixel's library,
+        joined after the core's own parts
+    -->
+    <type name="Hryvinskyi\CookieConsent\Model\Runtime\PartPool">
+        <arguments>
+            <argument name="parts" xsi:type="array">
+                <item name="signal-meta" xsi:type="array">
+                    <item name="part" xsi:type="object">Hryvinskyi\CookieConsentMeta\Model\Runtime\MetaSignalPart</item>
+                    <item name="sortOrder" xsi:type="number">310</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- The first-party cookies the Meta pixel writes, offered as known trackers -->
+    <type name="Hryvinskyi\CookieConsent\Model\Catalog\KnownTrackerSources">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="meta" xsi:type="object">Hryvinskyi\CookieConsentMeta\Model\Catalog\MetaTrackers</item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- What the Meta pixel's rules do on a store view, in this module's words -->
+    <type name="Hryvinskyi\CookieConsentMeta\Model\Rule\MetaRules">
+        <arguments>
+            <argument name="description" xsi:type="object">Hryvinskyi\CookieConsentMeta\Model\Rule\MetaRulesDescription</argument>
+        </arguments>
+    </type>
+    <!-- The rules that hold the Meta pixel off the page until its category is allowed, in the gated mode -->
+    <type name="Hryvinskyi\CookieConsent\Model\Rule\RuleCollector">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="meta" xsi:type="object">Hryvinskyi\CookieConsentMeta\Model\Rule\MetaRules</item>
+            </argument>
+        </arguments>
+    </type>
+    <!--
+        The Meta pixel's row in the consent wizard's Blocking step. Its switch edits the implementation (gated holds
+        the pixel back, load and adapt lets it load and tells it the choice) and its select the pixel's category; the
+        module's own switch only makes the row read-only. The row and the settings it names are items of the
+        consent wizard's pools, declared in this global di.xml: an area di.xml that names one of these arguments
+        replaces the whole list instead of adding to it.
+    -->
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingDescriptors">
+        <arguments>
+            <argument name="descriptors" xsi:type="array">
+                <item name="cookie_consent" xsi:type="array">
+                    <item name="meta_enabled" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/meta/enabled</item>
+                        <item name="kind" xsi:type="string">flag</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="meta_mode" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/meta/mode</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                    <item name="meta_category" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_cookie_consent/meta/category</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">blocking</item>
+                    </item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="HryvinskyiCookieConsentMetaWizardRow" type="Hryvinskyi\CookieConsent\Model\Wizard\ContributedRuleSwitch">
+        <arguments>
+            <argument name="source" xsi:type="string">meta</argument>
+            <argument name="title" xsi:type="string" translate="true">Meta pixel</argument>
+            <argument name="provider" xsi:type="string" translate="true">Meta</argument>
+            <argument name="kind" xsi:type="string">script</argument>
+            <argument name="addresses" xsi:type="array">
+                <item name="library" xsi:type="string">connect.facebook.net</item>
+            </argument>
+            <argument name="switchSetting" xsi:type="string">meta_mode</argument>
+            <argument name="onValue" xsi:type="string">gated</argument>
+            <argument name="offValue" xsi:type="string">adapt</argument>
+            <argument name="categorySetting" xsi:type="string">meta_category</argument>
+            <argument name="enabledSettings" xsi:type="array">
+                <item name="master" xsi:type="string">meta_enabled</item>
+            </argument>
+            <argument name="offNote" xsi:type="string" translate="true">Loads on every page and is told the choice before your snippet</argument>
+        </arguments>
+    </virtualType>
+    <type name="Hryvinskyi\CookieConsent\Model\Wizard\ContributedRuleSwitches">
+        <arguments>
+            <argument name="rows" xsi:type="array">
+                <item name="meta" xsi:type="object">HryvinskyiCookieConsentMetaWizardRow</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

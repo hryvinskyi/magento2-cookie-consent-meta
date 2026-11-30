@@ -1,0 +1,226 @@
+{
+    "about": "The settings slice of the Meta pixel consent part. Each case gives what a store has saved in the group hryvinskyi_cookie_consent/meta (a field that is not listed was never saved) and the slice the server prints for it: the mode and the category, and under load and adapt the library's address as well. The server's tests build the slice from these settings; the browser's tests hand the slice to the part, which must accept it.",
+    "cases": [
+        {
+            "name": "the settings a store ships with",
+            "settings": {
+                "enabled": "1",
+                "mode": "gated",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "marketing"
+            }
+        },
+        {
+            "name": "a merchant's own choice",
+            "settings": {
+                "enabled": "1",
+                "mode": "gated",
+                "category": "statistics",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "statistics"
+            }
+        },
+        {
+            "name": "a category the store does not have",
+            "settings": {
+                "enabled": "1",
+                "mode": "gated",
+                "category": "advertising"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "advertising"
+            }
+        },
+        {
+            "name": "a code with digits, underscores and the longest length",
+            "settings": {
+                "enabled": "1",
+                "mode": "gated",
+                "category": "a1_ad_partners_0123456789_012345"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "a1_ad_partners_0123456789_012345"
+            }
+        },
+        {
+            "name": "a value no form checked reads as the default",
+            "settings": {
+                "enabled": "1",
+                "mode": "gated",
+                "category": "Not A Code"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "marketing"
+            }
+        },
+        {
+            "name": "a category never saved",
+            "settings": {
+                "enabled": "1",
+                "mode": "gated"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "marketing"
+            }
+        },
+        {
+            "name": "a mode never saved reads as gated",
+            "settings": {
+                "enabled": "1",
+                "category": "marketing"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "marketing"
+            }
+        },
+        {
+            "name": "a mode that is not one of the two reads as gated",
+            "settings": {
+                "enabled": "1",
+                "mode": "advanced",
+                "category": "marketing"
+            },
+            "slice": {
+                "mode": "gated",
+                "category": "marketing"
+            }
+        },
+        {
+            "name": "load and adapt with the shipped library address",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            }
+        },
+        {
+            "name": "load and adapt with a merchant's own category and address",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "statistics",
+                "library": "https://cdn.shop.example/meta/fbevents.js?v=2"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "statistics",
+                "library": "https://cdn.shop.example/meta/fbevents.js?v=2"
+            }
+        },
+        {
+            "name": "load and adapt with the mode and the address saved with spaces around them",
+            "settings": {
+                "enabled": "1",
+                "mode": " adapt\n",
+                "category": "marketing",
+                "library": "  https://cdn.shop.example/fbevents.js "
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://cdn.shop.example/fbevents.js"
+            }
+        },
+        {
+            "name": "load and adapt with a library address never saved",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "marketing"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            }
+        },
+        {
+            "name": "load and adapt with an address that is not https reads as the shipped one",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "http://connect.facebook.net/en_US/fbevents.js"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            }
+        },
+        {
+            "name": "load and adapt with a relative address reads as the shipped one",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "//connect.facebook.net/en_US/fbevents.js"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            }
+        },
+        {
+            "name": "load and adapt with a quote in the address reads as the shipped one",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://cdn.shop.example/a.js\"onload=\"x"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            }
+        },
+        {
+            "name": "load and adapt with an address of another script scheme reads as the shipped one",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "javascript:alert(1)"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            }
+        },
+        {
+            "name": "load and adapt with a broken category reads as marketing",
+            "settings": {
+                "enabled": "1",
+                "mode": "adapt",
+                "category": "Not A Code",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            },
+            "slice": {
+                "mode": "adapt",
+                "category": "marketing",
+                "library": "https://connect.facebook.net/en_US/fbevents.js"
+            }
+        }
+    ]
+}
